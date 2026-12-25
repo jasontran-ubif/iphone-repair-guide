@@ -10,7 +10,7 @@ button,.call{font:inherit;font-weight:700;border:0;border-radius:14px;padding:16
 button.alt{background:#fff;color:var(--p);border:2px solid var(--p)}button.txt{background:none;color:var(--p);padding:8px;text-decoration:underline;font-size:16px;width:auto;margin:0 auto}
 :focus-visible{outline:3px solid #1b7fff;outline-offset:3px}input.ver,select{font:inherit;font-size:26px;text-align:center;padding:12px;border:2px solid #a99fbd;border-radius:12px;width:100%;background:#fff;color:var(--ink)}select{font-size:19px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:6px 20px 10px}.bar>div{max-width:580px;margin:auto;display:flex;gap:12px}.bar button{margin:6px 0}.bar #back{width:34%}.bar a{color:var(--p);font-weight:700}.bar .help{font-size:18px;flex-wrap:wrap;gap:0 8px;text-align:center;line-height:1.35;justify-content:center;padding-top:4px}
-.top{background:var(--p);color:#fff;font-weight:700;font-size:20px;padding:14px 20px}.top div{max-width:580px;margin:auto}button small{display:block;font-weight:400;font-size:16px;margin-top:2px}
+.vid{display:block;margin:14px auto 6px;height:min(54vh,560px);aspect-ratio:9/16;max-width:100%;border:1px solid var(--line);border-radius:16px;background:#fff}.top{background:var(--p);color:#fff;font-weight:700;font-size:20px;padding:14px 20px}.top div{max-width:580px;margin:auto}button small{display:block;font-weight:400;font-size:16px;margin-top:2px}
 .ph .url.tap{box-shadow:0 0 0 4px var(--tap),0 0 0 9px rgba(255,122,0,.28)}.ph .lab.dn:before{top:auto;bottom:-7px;border-top:7px solid var(--tap);border-bottom:0}
 /* the drawn iPhone. fit() hooks each orange tag to the thing it points at and makes room, so a tag never covers a word */
 .ph{isolation:isolate}.bar{z-index:50}.ph .bk.tap{position:absolute!important}.ph .tap>.lab{left:50%;top:calc(100% + 12px);transform:translateX(-50%);font-style:normal;letter-spacing:0;line-height:1.25}.ph .tap>.lab.dn{top:auto;bottom:calc(100% + 12px)}.ph .tap>.lab.nm{top:calc(100% + 27px)}
@@ -35,7 +35,7 @@ button.alt{background:#fff;color:var(--p);border:2px solid var(--p)}button.txt{b
 </style></head><body><div class="top"><div id="top">uBreakiFix by Asurion</div></div><main id="m"></main>
 <div class="bar"><div id="nav"><button class="alt" id="back">Back</button><button id="next">Next</button></div><div class="help" id="help"></div></div>
 <script>
-// Links from the email: prep-guide.html?store=alpharetta&v=27 or &v=26. Every phone picture is a drawing, not a real screenshot.
+// Links from the email: ?store=alpharetta, or &go=services&c=vz / c=att. Every phone picture is a drawing, not a real screenshot.
 const STORES={alpharetta:["Alpharetta","770-552-0206","1605 Mansell Rd","30009"],emory:["Emory Point","404-549-8159","1568 Avenue Pl","30329"],tucker:["Tucker","678-691-3568","4316 Lawrenceville Hwy","30084"]};
 const q=new URLSearchParams(location.search),st=STORES[(q.get("store")||"").toLowerCase()],$=i=>document.getElementById(i);
 const tel=a=>{if(st){a.href="tel:+1"+st[1].replace(/\D/g,"");a.textContent=`Call ${st[1]}`}else{a.href="https://www.ubreakifix.com/locations";a.textContent="Find your store's phone number"}};
@@ -88,6 +88,12 @@ const FM=[{t:"Tap Your Name",d:"Return to the main Settings page. Your name is a
 const WEB=[{t:"Open Safari",d:"Tap the Safari icon on your Home Screen.",s:home("Safari")},{t:"Go to icloud.com",d:"Tap the address bar, type icloud.com, then tap go.",s:web2},{t:"Tap Sign In",d:"If you are already signed in, continue to the next step.",s:web3},
  {t:"Tap Continue",d:"Confirm with Face ID, Touch ID or your passcode.",s:web4},{t:"Tap the Six Dots",d:"They are at the top right of the page.",s:web5},{t:"Tap Find My",d:"Look for the green circle.",s:web6},{t:"Select Your iPhone",d:"Choose the iPhone being repaired.",s:web7},
  {t:"Tap Remove This Device",d:"Scroll down to find it.",s:web8,stop:"Do not tap Erase This Device. Erasing deletes everything on your iPhone."},{t:"Tap Continue",d:"This does not delete anything from your iPhone.",s:web9},{t:"Confirm Your iPhone Is Ready for Repair",d:"Look for the words Ready for Repair. Please keep your iPhone turned on until your visit.",s:web10}];
+// One video page per part. The picture steps only show if the customer opens them.
+const WATCH="Watch the video, then complete the steps on your iPhone.",
+ VID27={t:"Prepare Your iPhone",d:WATCH+" Please do this <b>at home or at work</b>.",vid:"prepare-your-device-ios27",html:'<div class="note">If your iPhone starts a one-hour Security Delay, continue when the hour ends.</div>'},
+ VID26={t:"Prepare Your iPhone",d:WATCH,vid:"prepare-your-device-ios26",stop:"Do not tap Erase This Device. Erasing deletes everything on your iPhone."};
+const svcVid=k=>({t:"Set Up Your Two Complimentary Services",d:"Watch the video, then set up both services on asurion.com. Both are performed during your repair, so any date will work.",vid:"complimentary-services-"+(k==="att"?"att":"verizon"),
+ html:`<a class="call" href="https://www.asurion.com" target="_blank" rel="noopener">Open asurion.com</a>${st?`<div class="note"><b>Your store:</b> uBreakiFix ${st[0]}, ZIP code ${st[3]}</div>`:""}${CLAIM[k].a.map(x=>`<div class="note"><b>${x[0]}</b><br>${x[1]}</div>`).join("")}`});
 const SVC={t:"Set Up Your Two Complimentary Services",d:"Both services are performed during your repair.",svc:1};
 const LAST={t:"Before Your Visit",d:"Please call for the current repair time.",last:1};
 // ---- which steps for which version ----
@@ -95,9 +101,11 @@ const get=k=>{try{return localStorage.getItem("prep."+k)}catch(e){return null}},
 function route(text){const m=(text||"").match(/(\d+)(?:\.(\d+))?/);if(!m)return null;const a=+m[1],b=+(m[2]||0);
  if(a<11||(a>18&&a<26)||a>35)return "check";if(a>=27)return "settings";if(a>17||(a===17&&b>=5))return "web";return a===17&&b>=3?"settings":"old"}
 let v=q.get("v")||get("v")||"",i=0;
-const stepsFor=r=>r==="web"?WEB:r==="settings"?[...SDP,...FM]:r==="old"?[OPENSET,...FM]:[];
-const go2=q.get("go")==="services",KEY="r3"+(q.get("v")||"")+(go2?"svc"+(q.get("c")||""):"")+location.pathname;
-const list=()=>{if(go2)return [SVC,...fileSteps(car),LAST];const r=route(v),known=r&&r!=="check";return [...(q.get("v")&&v===q.get("v")?[]:[START]),...(known?[...stepsFor(r),SVC,...fileSteps(car),LAST]:[])]};
+let pics=get("pics")||"";const withPics=(v,L)=>pics===v.vid?[v,...L]:[v];
+const stepsFor=r=>r==="web"?withPics(VID26,WEB):r==="settings"?withPics(VID27,[...SDP,...FM]):r==="old"?[OPENSET,...FM]:[];
+const go2=q.get("go")==="services",KEY="r4"+(q.get("v")||"")+(go2?"svc"+(q.get("c")||""):"")+location.pathname;
+const svcPages=()=>car?withPics(svcVid(car),fileSteps(car)):[];
+const list=()=>{if(go2)return car?[...svcPages(),LAST]:[SVC,LAST];const r=route(v),known=r&&r!=="check";return [...(q.get("v")&&v===q.get("v")?[]:[START]),...(known?[...stepsFor(r),SVC,...svcPages(),LAST]:[])]};
 let resume=get("for")===KEY?+get("i")||0:0;
 const CLAIM={vz:{n:"Verizon",a:[["Device Refresh","We check your phone's speed, signal and battery. Most phones also receive a new screen protector."],["Device Sanitization","We clean your phone, its screen and its ports."]]},
  att:{n:"AT&amp;T",a:[["Performance Promise","We check your phone's speed, signal and battery to help it perform at its best."],["Enhanced Device Cleaning","We clean the charge port, the speakers and the entire phone."]]}};
@@ -129,18 +137,19 @@ function fit(){document.querySelectorAll(".ph").forEach(p=>{const l=[...p.childr
  if(l&&t){const row=t.closest(".r"),room=row?(row.nextElementSibling?row:row.parentElement):t.classList.contains("bk")?t.parentElement:null;l.removeAttribute("style");
   if(t.closest(".app")||t.nextSibling&&t.classList.contains("ic"))l.classList.add("nm");t.appendChild(l);if(room)room.style.marginBottom=(room===row?42:50)+"px"}
  p.querySelectorAll(".tap>.lab").forEach(g=>{const a=p.getBoundingClientRect(),b=g.getBoundingClientRect(),d=Math.max(a.left+14-b.left,0)-Math.max(b.right-a.right+14,0);if(d)g.style.marginLeft=d+"px"})})}
-function draw(focus){const L=list(),s=L[i];put("i",i);put("for",KEY);const total=L.length+(car||!L.some(x=>x.svc)?0:fileSteps("vz").length);
+function draw(focus){const L=list(),s=L[i];put("i",i);put("for",KEY);const total=L.length+(car||!L.some(x=>x.svc)?0:1);
  $("m").className="";$("m").innerHTML=`<div class="prog"><i style="width:${L.length>1?Math.round((i+1)/total*100):4}%"></i></div><div class="cnt">${go2&&!i?"About 5 minutes":i?`Step ${i} of ${total-1}`:"About 10 minutes"}</div>
- <h1 tabindex="-1" id="h">${s.t}</h1><p>${s.d}</p>${s.stop?`<div class="note stop"><b>${s.stop}</b></div>`:""}${s.s?`<div class="pic">${s.s}</div>`:""}${s.html||""}
+ <h1 tabindex="-1" id="h">${s.t}</h1><p>${s.d}</p>${s.stop?`<div class="note stop"><b>${s.stop}</b></div>`:""}${s.s?`<div class="pic">${s.s}</div>`:""}${s.vid?`<video class="vid" controls preload="metadata" poster="videos/${s.vid}.jpg" src="videos/${s.vid}.mp4" aria-label="${s.t}. This video has captions and no sound."></video>`:""}${s.html||""}${s.vid?'<button class="txt" id="pics">View step-by-step pictures</button>':""}
  ${s.ask?`<label for="ver"><b>Enter your iOS version</b></label><input class="ver" id="ver" inputmode="decimal" autocomplete="off" value="${v.replace(/[^\d.]/g,"")}"><p id="msg" role="alert" class="sub" style="margin-top:8px"></p>`:""}
  ${s.forgot?`<details class="note"><summary><b>Forgot your password?</b></summary><ol><li>Tap <b>Cancel</b>.</li><li>Return to the page with your name at the top.</li><li>Tap <b>Sign-In &amp; Security</b>.</li><li>Tap <b>Change Password</b>.</li><li>Enter the passcode that unlocks your iPhone, then create a new password.</li></ol></details>`:""}
- ${s.svc?(go2&&car?CLAIM[car].a.map(x=>`<div class="note"><b>${x[0]}</b><br>${x[1]}</div>`).join(""):["vz","att"].map(k=>`<button data-c="${k}">${CLAIM[k].n} Customers<small>${CLAIM[k].a.map(x=>x[0]).join(" and ")}</small></button>`).join("")):""}
+ ${s.svc?(["vz","att"].map(k=>`<button data-c="${k}">${CLAIM[k].n} Customers<small>${CLAIM[k].a.map(x=>x[0]).join(" and ")}</small></button>`).join("")):""}
  ${s.last?`<a class="call" data-tel></a><div class="note"><b>Please bring:</b><br>Your iPhone and your Apple Account password</div><div class="note"><b>After your repair:</b><br>Please turn Find My iPhone and Stolen Device Protection back on.</div>`:""}
 `;
- $("nav").hidden=false;$("back").style.visibility=i?"visible":"hidden";$("next").hidden=!!s.last||!!s.svc&&!(go2&&car);document.querySelectorAll("[data-tel]").forEach(tel);
+ $("nav").hidden=false;$("back").style.visibility=i?"visible":"hidden";$("next").hidden=!!s.last||!!s.svc;document.querySelectorAll("[data-tel]").forEach(tel);
  fit();if(focus){scrollTo(0,0);$("h").focus({preventScroll:true})}
+ if($("pics"))$("pics").onclick=()=>{pics=s.vid;put("pics",pics);i++;draw(1)};
  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{car=b.dataset.c;put("c",car);i++;draw(1)})}
-$("next").onclick=()=>{const L=list(),s=L[i];if(s.ask){const t=$("ver").value,r=route(t);if(!r||r==="check"){$("msg").textContent=r?"Please check the number next to iOS Version and try again.":"Please enter your iOS version. Example: 26.1";return}v=t;put("v",v)}i++;draw(1)};
+$("next").onclick=()=>{const L=list(),s=L[i];if(s.ask){const t=$("ver").value,r=route(t);if(!r||r==="check"){$("msg").textContent=r?"Please check the number next to iOS Version and try again.":"Please enter your iOS version. Example: 26.1";return}v=t;put("v",v)}if(s.vid&&pics===s.vid){pics="";put("pics",null)}i++;draw(1)};
 $("back").onclick=()=>{i=Math.max(0,i-1);draw(1)};
 function showAll(){const sec=(t,L)=>`<h1>${t}</h1><div class="all">${L.map((s,n)=>`<div class="st"><h2>${n+1}. ${s.t}</h2><div class="pic">${s.s}</div><p style="font-size:16px">${s.d}</p>${s.stop?`<div class="note stop"><b>${s.stop}</b></div>`:""}</div>`).join("")}</div>`;
  const r=route(q.get("v")||"");$("nav").hidden=true;$("m").className="wide";$("m").innerHTML=`<button class="noprint" onclick="print()">Print</button><button class="alt noprint" onclick="draw(1)">Return to Step-by-Step View</button>`+(r?"":sec("Prepare Your Device",[START]))+(r!=="web"?sec("iOS 27 or Higher",[...SDP,...FM]):"")+(!r||r==="web"?sec("iOS 26 or Lower",WEB):"")+["vz","att"].map(k=>sec("Your Two Complimentary Services: "+CLAIM[k].n,fileSteps(k).filter(x=>x.s))).join("");fit();scrollTo(0,0)}
