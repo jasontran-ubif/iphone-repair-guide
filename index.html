@@ -8,7 +8,7 @@ main{max-width:620px;margin:0 auto;padding:16px 20px 150px}h1{font-size:28px;lin
 .pic{display:flex;justify-content:center;margin:14px 0 10px}.note{background:var(--soft);border-radius:12px;padding:13px 16px;margin:12px 0}.stop{background:#ffe9e5}
 button,.call{font:inherit;font-weight:700;border:0;border-radius:14px;padding:16px 20px;cursor:pointer;text-decoration:none;display:block;text-align:center;width:100%;background:var(--p);color:#fff;margin:10px 0}
 button.alt{background:#fff;color:var(--p);border:2px solid var(--p)}button.txt{background:none;color:var(--p);padding:8px;text-decoration:underline;font-size:16px;width:auto;margin:0 auto}
-:focus-visible{outline:3px solid #1b7fff;outline-offset:3px}input.ver,select{font:inherit;font-size:26px;text-align:center;padding:12px;border:2px solid #a99fbd;border-radius:12px;width:100%;background:#fff;color:var(--ink)}select{font-size:19px}
+:focus-visible{outline:3px solid #1b7fff;outline-offset:3px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:6px 20px 10px}.bar>div{max-width:580px;margin:auto;display:flex;gap:12px}.bar button{margin:6px 0}.bar #back{width:34%}.bar a{color:var(--p);font-weight:700}.bar .help{font-size:18px;flex-wrap:wrap;gap:0 8px;text-align:center;line-height:1.35;justify-content:center;padding-top:4px}
 .vid{display:block;margin:14px auto 6px;height:min(54vh,560px);aspect-ratio:9/16;max-width:100%;border:1px solid var(--line);border-radius:16px;background:#fff}.top{background:var(--p);color:#fff;font-weight:700;font-size:20px;padding:14px 20px}.top div{max-width:580px;margin:auto}button small{display:block;font-weight:400;font-size:16px;margin-top:2px}
 .ph .url.tap{box-shadow:0 0 0 4px var(--tap),0 0 0 9px rgba(255,122,0,.28)}.ph .lab.dn:before{top:auto;bottom:-7px;border-top:7px solid var(--tap);border-bottom:0}
@@ -79,10 +79,10 @@ const web9=ph(`<div style="height:300px;background:#cfe3cf"></div>`,"shade",`<di
 const web10=ph(`<div style="height:110px;background:#cfe3cf"></div><div class="big" style="padding-top:12px;font-size:19px">Your iPhone</div><div class="grp tap" style="padding:16px;text-align:center;font-weight:800;font-size:16px">Ready for Repair</div>`,"",lab(66,240,"LOOK FOR THIS")+url("icloud.com"));
 const about=ph(nav("About","General")+grp(row("","Name",{v:"iPhone"}),`<div class="r tap"><b>iOS Version</b><em style="color:#111;font-weight:800;font-size:16px">27.1</em></div>`,row("","Model Name",{v:"iPhone"})),"",lab(66,167,"LOOK FOR THIS"));
 // ---- steps: t = what to do, d = one or two short sentences, s = picture. Jason (Dec 25 2026): short, polished, no skip or "do it at the store" choices ----
-const START={t:"Prepare Your Device",d:"To begin, find your iOS version. On your iPhone, open <b>Settings</b>, tap <b>General</b>, then tap <b>About</b>.",s:about,ask:1};
+const START={t:"Prepare Your Device",d:"Select your iOS version. To find it, open <b>Settings</b>, tap <b>General</b>, then tap <b>About</b>.",s:about,pick:1};
 const OPENSET={t:"Open Settings",d:"Tap the Settings icon on your Home Screen.",s:home("Settings")};
-const SDP=[{...OPENSET,d:"Please complete these steps <b>at home or at work</b>. In other locations, Apple may require a one-hour wait."},{t:"Tap Face ID & Passcode",d:"Scroll down to find it. Some models show Touch ID & Passcode.",s:setLow},{t:"Enter Your Passcode",d:"Use the passcode that unlocks your iPhone.",s:pass("Enter Passcode")},
- {t:"Tap Stolen Device Protection",d:"Scroll down to find it. If it is already off or not listed, continue to “Tap Your Name.”",s:sdpList},{t:"Turn Off Stolen Device Protection",d:"Tap the green switch. It turns gray when it is off. If your iPhone starts a one-hour Security Delay, repeat this step when the hour ends.",s:sdpSw(1)}];
+const SDP=[{...OPENSET,d:"Please complete these steps <b>at home or at work</b>. In other locations, Apple requires a one-hour wait."},{t:"Tap Face ID & Passcode",d:"Scroll down to find it. Some models show Touch ID & Passcode.",s:setLow},{t:"Enter Your Passcode",d:"Use the passcode that unlocks your iPhone.",s:pass("Enter Passcode")},
+ {t:"Tap Stolen Device Protection",d:"Scroll down to find it. If it is already off or not listed, continue to “Tap Your Name.”",s:sdpList},{t:"Turn Off Stolen Device Protection",d:"Tap the green switch. It turns gray when it is off. If a one-hour Security Delay appears, tap Start Security Delay, then repeat this step when the hour ends.",s:sdpSw(1)}];
 const FM=[{t:"Tap Your Name",d:"Return to the main Settings page. Your name is at the top.",s:setTop("me")},{t:"Tap Find My",d:"Scroll down to find it.",s:acct},{t:"Tap Find My iPhone",d:"It is the first item on the page.",s:fmList("On")},{t:"Turn Off Find My iPhone",d:"Tap the green switch next to Find My iPhone.",s:fmSw},
  {t:"Enter Your Apple Account Password",d:"Then tap Turn Off. This is not the passcode that unlocks your iPhone.",s:fmPw,forgot:1},{t:"Confirm Find My iPhone Is Off",d:"Your device is ready for repair.",s:fmList("Off")}];
 const WEB=[{t:"Open Safari",d:"Tap the Safari icon on your Home Screen.",s:home("Safari")},{t:"Go to icloud.com",d:"Tap the address bar, type icloud.com, then tap go.",s:web2},{t:"Tap Sign In",d:"If you are already signed in, continue to the next step.",s:web3},
@@ -90,7 +90,7 @@ const WEB=[{t:"Open Safari",d:"Tap the Safari icon on your Home Screen.",s:home(
  {t:"Tap Remove This Device",d:"Scroll down to find it.",s:web8,stop:"Do not tap Erase This Device. Erasing deletes everything on your iPhone."},{t:"Tap Continue",d:"This does not delete anything from your iPhone.",s:web9},{t:"Confirm Your iPhone Is Ready for Repair",d:"Look for the words Ready for Repair. Please keep your iPhone turned on until your visit.",s:web10}];
 // One video page per part. The picture steps only show if the customer opens them.
 const WATCH="Watch the video, then complete the steps on your iPhone.",
- VID27={t:"Prepare Your iPhone",d:WATCH+" Please do this <b>at home or at work</b>.",vid:"prepare-your-device-ios27",html:'<div class="note">If your iPhone starts a one-hour Security Delay, continue when the hour ends.</div>'},
+ VID27={t:"Prepare Your iPhone",d:WATCH+" Please do this <b>at home or at work</b>.",vid:"prepare-your-device-ios27",html:'<div class="note"><b>Avoid a one-hour wait:</b> Apple requires a one-hour Security Delay in other locations, or if Stolen Device Protection is set to Always. If this appears, tap Start Security Delay and finish when the hour ends.</div>'},
  VID26={t:"Prepare Your iPhone",d:WATCH,vid:"prepare-your-device-ios26",stop:"Do not tap Erase This Device. Erasing deletes everything on your iPhone."};
 const svcVid=k=>({t:"Set Up Your Two Complimentary Services",d:"Watch the video, then set up both services on asurion.com. Both are performed during your repair, so any date will work.",vid:"complimentary-services-"+(k==="att"?"att":"verizon"),
  html:`<a class="call" href="https://www.asurion.com" target="_blank" rel="noopener">Open asurion.com</a>${st?`<div class="note"><b>Your store:</b> uBreakiFix ${st[0]}, ZIP code ${st[3]}</div>`:""}${CLAIM[k].a.map(x=>`<div class="note"><b>${x[0]}</b><br>${x[1]}</div>`).join("")}`});
@@ -98,14 +98,14 @@ const SVC={t:"Set Up Your Two Complimentary Services",d:"Both services are perfo
 const LAST={t:"Before Your Visit",d:"Please call for the current repair time.",last:1};
 // ---- which steps for which version ----
 const get=k=>{try{return localStorage.getItem("prep."+k)}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem("prep."+k):localStorage.setItem("prep."+k,v)}catch(e){}};
-function route(text){const m=(text||"").match(/(\d+)(?:\.(\d+))?/);if(!m)return null;const a=+m[1],b=+(m[2]||0);
- if(a<11||(a>18&&a<26)||a>35)return "check";if(a>=27)return "settings";if(a>17||(a===17&&b>=5))return "web";return a===17&&b>=3?"settings":"old"}
+// Jason (Dec 25 2026): customers pick a button, they do not type a version
+const route=t=>({26:"web",27:"settings"})[parseInt(t)]||null;
 let v=q.get("v")||get("v")||"",i=0;
 let pics=get("pics")||"";const withPics=(v,L)=>pics===v.vid?[v,...L]:[v];
-const stepsFor=r=>r==="web"?withPics(VID26,WEB):r==="settings"?withPics(VID27,[...SDP,...FM]):r==="old"?[OPENSET,...FM]:[];
-const go2=q.get("go")==="services",KEY="r4"+(q.get("v")||"")+(go2?"svc"+(q.get("c")||""):"")+location.pathname;
+const stepsFor=r=>r==="web"?withPics(VID26,WEB):r==="settings"?withPics(VID27,[...SDP,...FM]):[];
+const go2=q.get("go")==="services",KEY="r5"+(q.get("v")||"")+(go2?"svc"+(q.get("c")||""):"")+location.pathname;
 const svcPages=()=>car?withPics(svcVid(car),fileSteps(car)):[];
-const list=()=>{if(go2)return car?[...svcPages(),LAST]:[SVC,LAST];const r=route(v),known=r&&r!=="check";return [...(q.get("v")&&v===q.get("v")?[]:[START]),...(known?[...stepsFor(r),SVC,...svcPages(),LAST]:[])]};
+const list=()=>{if(go2)return car?[...svcPages(),LAST]:[SVC,LAST];const r=route(v),known=r;return [...(q.get("v")&&v===q.get("v")?[]:[START]),...(known?[...stepsFor(r),SVC,...svcPages(),LAST]:[])]};
 let resume=get("for")===KEY?+get("i")||0:0;
 const CLAIM={vz:{n:"Verizon",a:[["Device Refresh","We check your phone's speed, signal and battery. Most phones also receive a new screen protector."],["Device Sanitization","We clean your phone, its screen and its ports."]]},
  att:{n:"AT&amp;T",a:[["Performance Promise","We check your phone's speed, signal and battery to help it perform at its best."],["Enhanced Device Cleaning","We clean the charge port, the speakers and the entire phone."]]}};
@@ -139,17 +139,17 @@ function fit(){document.querySelectorAll(".ph").forEach(p=>{const l=[...p.childr
  p.querySelectorAll(".tap>.lab").forEach(g=>{const a=p.getBoundingClientRect(),b=g.getBoundingClientRect(),d=Math.max(a.left+14-b.left,0)-Math.max(b.right-a.right+14,0);if(d)g.style.marginLeft=d+"px"})})}
 function draw(focus){const L=list(),s=L[i];put("i",i);put("for",KEY);const total=L.length+(car||!L.some(x=>x.svc)?0:1);
  $("m").className="";$("m").innerHTML=`<div class="prog"><i style="width:${L.length>1?Math.round((i+1)/total*100):4}%"></i></div><div class="cnt">${go2&&!i?"About 5 minutes":i?`Step ${i} of ${total-1}`:"About 10 minutes"}</div>
- <h1 tabindex="-1" id="h">${s.t}</h1><p>${s.d}</p>${s.stop?`<div class="note stop"><b>${s.stop}</b></div>`:""}${s.s?`<div class="pic">${s.s}</div>`:""}${s.vid?`<video class="vid" controls preload="metadata" poster="videos/${s.vid}.jpg" src="videos/${s.vid}.mp4" aria-label="${s.t}. This video has captions and no sound."></video>`:""}${s.html||""}${s.vid?'<button class="txt" id="pics">View step-by-step pictures</button>':""}
- ${s.ask?`<label for="ver"><b>Enter your iOS version</b></label><input class="ver" id="ver" inputmode="decimal" autocomplete="off" value="${v.replace(/[^\d.]/g,"")}"><p id="msg" role="alert" class="sub" style="margin-top:8px"></p>`:""}
+ <h1 tabindex="-1" id="h">${s.t}</h1><p>${s.d}</p>${s.pick?'<button data-v="26">iOS 26 or Lower</button><button data-v="27">iOS 27 or Higher</button>':""}${s.stop?`<div class="note stop"><b>${s.stop}</b></div>`:""}${s.s?`<div class="pic">${s.s}</div>`:""}${s.vid?`<video class="vid" controls preload="metadata" poster="videos/${s.vid}.jpg" src="videos/${s.vid}.mp4" aria-label="${s.t}. This video has captions and no sound."></video>`:""}${s.html||""}${s.vid?'<button class="txt" id="pics">View step-by-step pictures</button>':""}
  ${s.forgot?`<details class="note"><summary><b>Forgot your password?</b></summary><ol><li>Tap <b>Cancel</b>.</li><li>Return to the page with your name at the top.</li><li>Tap <b>Sign-In &amp; Security</b>.</li><li>Tap <b>Change Password</b>.</li><li>Enter the passcode that unlocks your iPhone, then create a new password.</li></ol></details>`:""}
  ${s.svc?(["vz","att"].map(k=>`<button data-c="${k}">${CLAIM[k].n} Customers<small>${CLAIM[k].a.map(x=>x[0]).join(" and ")}</small></button>`).join("")):""}
  ${s.last?`<a class="call" data-tel></a><div class="note"><b>Please bring:</b><br>Your iPhone and your Apple Account password</div><div class="note"><b>After your repair:</b><br>Please turn Find My iPhone and Stolen Device Protection back on.</div>`:""}
 `;
- $("nav").hidden=false;$("back").style.visibility=i?"visible":"hidden";$("next").hidden=!!s.last||!!s.svc;document.querySelectorAll("[data-tel]").forEach(tel);
+ $("nav").hidden=!i&&!!(s.pick||s.svc);$("back").style.visibility=i?"visible":"hidden";$("next").hidden=!!s.last||!!s.svc||!!s.pick;document.querySelectorAll("[data-tel]").forEach(tel);
  fit();if(focus){scrollTo(0,0);$("h").focus({preventScroll:true})}
  if($("pics"))$("pics").onclick=()=>{pics=s.vid;put("pics",pics);i++;draw(1)};
+ document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{v=b.dataset.v;put("v",v);i++;draw(1)});
  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{car=b.dataset.c;put("c",car);i++;draw(1)})}
-$("next").onclick=()=>{const L=list(),s=L[i];if(s.ask){const t=$("ver").value,r=route(t);if(!r||r==="check"){$("msg").textContent=r?"Please check the number next to iOS Version and try again.":"Please enter your iOS version. Example: 26.1";return}v=t;put("v",v)}if(s.vid&&pics===s.vid){pics="";put("pics",null)}i++;draw(1)};
+$("next").onclick=()=>{const s=list()[i];if(s.vid&&pics===s.vid){pics="";put("pics",null)}i++;draw(1)};
 $("back").onclick=()=>{i=Math.max(0,i-1);draw(1)};
 function showAll(){const sec=(t,L)=>`<h1>${t}</h1><div class="all">${L.map((s,n)=>`<div class="st"><h2>${n+1}. ${s.t}</h2><div class="pic">${s.s}</div><p style="font-size:16px">${s.d}</p>${s.stop?`<div class="note stop"><b>${s.stop}</b></div>`:""}</div>`).join("")}</div>`;
  const r=route(q.get("v")||"");$("nav").hidden=true;$("m").className="wide";$("m").innerHTML=`<button class="noprint" onclick="print()">Print</button><button class="alt noprint" onclick="draw(1)">Return to Step-by-Step View</button>`+(r?"":sec("Prepare Your Device",[START]))+(r!=="web"?sec("iOS 27 or Higher",[...SDP,...FM]):"")+(!r||r==="web"?sec("iOS 26 or Lower",WEB):"")+["vz","att"].map(k=>sec("Your Two Complimentary Services: "+CLAIM[k].n,fileSteps(k).filter(x=>x.s))).join("");fit();scrollTo(0,0)}
