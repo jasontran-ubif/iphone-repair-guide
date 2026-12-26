@@ -103,6 +103,14 @@ const SVC={t:"Set Up Your Two Complimentary Services",d:"Both services are perfo
 const LAST={t:"Before Your Visit",d:"Please call for the current repair time.",last:1};
 // ---- which steps for which version ----
 const get=k=>{try{return localStorage.getItem("prep."+k)}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem("prep."+k):localStorage.setItem("prep."+k,v)}catch(e){}};
+// ---- progress: the email's link carries a random code (r=). Three steps go to the store's Arrivals page: opened, iPhone ready, services set up. Nothing else is sent. ----
+const REF=/^[\w-]{12}$/.test(q.get("r")||"")?q.get("r"):"",TAPS="https://next-gen-tool.tail204d6c.ts.net:8443/g";
+let tapsDone=(get("t"+REF)||"").split(" ").filter(Boolean),tapsLeft=(get("w"+REF)||"").split(" ").filter(Boolean),tapsBusy=0;
+const tapsSave=()=>{put("t"+REF,tapsDone.join(" "));put("w"+REF,tapsLeft.join(" "))};
+async function tapsSend(){if(!REF||tapsBusy)return;tapsBusy=1;while(tapsLeft.length){const s=tapsLeft[0];try{const r=await fetch(TAPS,{method:"POST",body:REF+" "+s,keepalive:true,credentials:"omit",referrerPolicy:"no-referrer"});if(!r.ok)break;tapsLeft=tapsLeft.filter(x=>x!==s);tapsSave()}catch(e){break}}tapsBusy=0}
+function tapped(s){if(!REF)return;if(!tapsDone.includes(s)){tapsDone.push(s);tapsLeft.push(s);tapsSave()}tapsSend()}
+["pointerdown","keydown","wheel"].forEach(e=>addEventListener(e,()=>tapped("open"),{once:true,passive:true})); // a real touch, so an email scanner loading the page does not count
+document.addEventListener("visibilitychange",tapsSend);setInterval(()=>{if(tapsLeft.length)tapsSend()},30000);tapsSend();
 // Jason (Dec 25 2026): customers pick a button, they do not type a version
 const route=t=>({26:"web",27:"settings"})[parseInt(t)]||null;
 let v=q.get("v")||get("v")||"",i=0;
@@ -154,7 +162,7 @@ function draw(focus){const L=list(),s=L[i];put("i",i);put("for",KEY);const total
  if($("pics"))$("pics").onclick=()=>{pics=s.vid;put("pics",pics);i++;draw(1)};
  document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{v=b.dataset.v;put("v",v);i++;draw(1)});
  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{car=b.dataset.c;put("c",car);i++;draw(1)})}
-$("next").onclick=()=>{const s=list()[i];if(s.vid&&pics===s.vid){pics="";put("pics",null)}i++;draw(1)};
+$("next").onclick=()=>{const s=list()[i];if(s.done)tapped(s.done===DONES?"services":"ready");if(s.vid&&pics===s.vid){pics="";put("pics",null)}i++;draw(1)};
 $("back").onclick=()=>{i=Math.max(0,i-1);draw(1)};
 function showAll(){const sec=(t,L)=>`<h1>${t}</h1><div class="all">${L.map((s,n)=>`<div class="st"><h2>${n+1}. ${s.t}</h2><div class="pic">${s.s}</div><p style="font-size:16px">${s.d}</p>${s.stop?`<div class="note stop"><b>${s.stop}</b></div>`:""}</div>`).join("")}</div>`;
  const r=route(q.get("v")||"");$("nav").hidden=true;$("m").className="wide";$("m").innerHTML=`<button class="noprint" onclick="print()">Print</button><button class="alt noprint" onclick="draw(1)">Return to Step-by-Step View</button>`+(r?"":sec("Prepare Your Device",[START]))+(r!=="web"?sec("iOS 27 or Higher",[...SDP,...FM]):"")+(!r||r==="web"?sec("iOS 26 or Lower",WEB):"")+["vz","att"].map(k=>sec("Your Two Complimentary Services: "+CLAIM[k].n,fileSteps(k).filter(x=>x.s))).join("");fit();scrollTo(0,0)}
